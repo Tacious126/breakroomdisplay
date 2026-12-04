@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Route Quest: Driver Tips</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky1:#0b1030; --sky2:#1d2357; --sky3:#4a2f6b;
+    --yellow:#ffc21a; --amber:#ff9d00; --red:#ff3b3b;
+    --ink:#0a0c1c; --text:#f4f1e6; --muted:#9aa3d6; --green:#4dff88;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--ink)}
+  body{
+    font-family:'VT323',monospace;color:var(--text);
+    background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 55%,var(--sky3) 100%);
+    cursor:pointer;user-select:none;
+  }
+  .screen{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto auto;}
+
+  /* stars */
+  .stars{position:absolute;inset:0 0 40% 0;pointer-events:none}
+  .star{position:absolute;width:.35vmin;height:.35vmin;background:#fff;opacity:.8;animation:twinkle 3s steps(2) infinite}
+  @keyframes twinkle{50%{opacity:.15}}
+
+  /* top bar */
+  header{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;padding:3.2vmin 4vmin 0}
+  .logo{font-family:'Press Start 2P',monospace;line-height:1.25}
+  .logo .t1{font-size:4.2vmin;color:var(--yellow);text-shadow:.5vmin .5vmin 0 #b35a00,1vmin 1vmin 0 rgba(0,0,0,.45)}
+  .logo .t2{font-size:1.6vmin;color:var(--muted);margin-top:1.4vmin;letter-spacing:.2vmin}
+  .clock{text-align:right;font-family:'Press Start 2P',monospace}
+  .clock .time{font-size:3.6vmin;color:var(--text)}
+  .clock .date{font-size:1.5vmin;color:var(--muted);margin-top:1.2vmin}
+
+  /* tip card */
+  main{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;padding:0 7vmin}
+  .card{
+    width:min(1500px,100%);
+    background:rgba(10,12,28,.78);
+    border:.6vmin solid var(--text);
+    box-shadow:0 0 0 .6vmin var(--ink),1.2vmin 1.2vmin 0 .6vmin rgba(0,0,0,.5);
+    padding:4vmin 5vmin 4.4vmin;position:relative;
+  }
+  .card::before,.card::after{content:"";position:absolute;width:1.4vmin;height:1.4vmin;background:var(--yellow);top:-1vmin;left:-1vmin}
+  .card::after{left:auto;right:-1vmin}
+  .tagrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:2.6vmin}
+  .tag{font-family:'Press Start 2P',monospace;font-size:2.3vmin;padding:1.1vmin 1.6vmin;background:var(--yellow);color:var(--ink)}
+  .tag.shop{background:var(--green)}
+  .tag.pro{background:#7fd3ff}
+  .tag.you{background:#ff8fb1}
+  .tip{font-size:6.4vmin;line-height:1.08;min-height:3.25em;transition:opacity .45s}
+  .tip.fade{opacity:0}
+  .tip .cursor{display:inline-block;width:.5em;height:.9em;background:var(--yellow);vertical-align:-.1em;margin-left:.15em;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  /* driving scene */
+  .scene{position:relative;height:22vmin;overflow:hidden;z-index:1}
+  .hills{position:absolute;left:0;right:0;bottom:7vmin;height:12vmin;
+    background-repeat:repeat-x;background-size:auto 100%;image-rendering:pixelated;
+    animation:scroll 40s linear infinite}
+  .trees{position:absolute;left:0;right:0;bottom:7vmin;height:6vmin;
+    background-repeat:repeat-x;background-size:auto 100%;image-rendering:pixelated;
+    animation:scroll 14s linear infinite}
+  .hills{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 12' shape-rendering='crispEdges'%3E%3Cpath fill='%233d3678' d='M0 12V8h6V6h6V4h8v2h6v2h8V6h6V3h8v2h6v3h6V6h8v2h6v4z'/%3E%3C/svg%3E")}
+  .trees{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 6' shape-rendering='crispEdges'%3E%3Cg fill='%231f4d3a'%3E%3Cpath d='M3 6V4H1V2h2V0h2v2h2v2H5v2zM17 6V5h-2V3h2V1h2v2h2v2h-2v1zM30 6V4h-2V2h2V1h2v1h2v2h-2v2z'/%3E%3C/g%3E%3Cg fill='%234a3626'%3E%3Crect x='3.5' y='5' width='1' height='1'/%3E%3Crect x='17.5' y='5' width='1' height='1'/%3E%3Crect x='30.5' y='5' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E")}
+  .road{position:absolute;left:0;right:0;bottom:0;height:7vmin;background:#2b2d3a;border-top:.8vmin solid #6b6f86}
+  .dashes{position:absolute;left:0;right:0;top:2.8vmin;height:.9vmin;
+    background:repeating-linear-gradient(90deg,var(--yellow) 0 6vmin,transparent 6vmin 12vmin);
+    animation:dash 1.1s linear infinite}
+  @keyframes scroll{from{background-position-x:0}to{background-position-x:-200vmin}}
+  @keyframes dash{from{background-position-x:0}to{background-position-x:-12vmin}}
+  .bus{position:absolute;bottom:3.2vmin;left:14%;width:42vmin;image-rendering:pixelated;animation:bounce .5s steps(2) infinite}
+  @keyframes bounce{50%{transform:translateY(-.5vmin)}}
+  .exhaust{position:absolute;bottom:5vmin;left:calc(14% - 3vmin);width:2vmin;height:2vmin;background:rgba(200,200,220,.5);animation:puff 1.2s linear infinite}
+  .exhaust.e2{animation-delay:.6s}
+  @keyframes puff{0%{transform:translate(0,0) scale(.6);opacity:.7}100%{transform:translate(-7vmin,-3vmin) scale(1.6);opacity:0}}
+
+  /* loading bar */
+  footer{position:relative;z-index:2;padding:2.4vmin 4vmin 3.2vmin;background:var(--ink)}
+  .loadrow{display:flex;justify-content:space-between;font-family:'Press Start 2P',monospace;font-size:1.8vmin;margin-bottom:1.6vmin}
+  .loadrow .msg{color:var(--text)}
+  .loadrow .pct{color:var(--yellow)}
+  .bar{height:3.4vmin;border:.5vmin solid var(--text);padding:.5vmin;background:#000}
+  .fill{height:100%;width:0;background:repeating-linear-gradient(90deg,var(--yellow) 0 2.4vmin,var(--amber) 2.4vmin 2.8vmin)}
+
+  .hint{position:fixed;bottom:12vmin;right:4vmin;z-index:5;font-family:'Press Start 2P',monospace;font-size:1.4vmin;color:var(--muted);transition:opacity 1s}
+  .hint.hide{opacity:0}
+  .paused{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:6;font-family:'Press Start 2P',monospace;font-size:4vmin;color:var(--yellow);background:var(--ink);padding:2vmin 3vmin;border:.5vmin solid var(--yellow);display:none}
+  body.is-paused .paused{display:block}
+
+  .scan{position:fixed;inset:0;pointer-events:none;z-index:10;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 2px,transparent 2px 4px)}
+
+  /* ---- no-script fallback: tips cycle with CSS only ---- */
+  :root{--n:31;--d:14s}
+  .tiplist{list-style:none;display:grid;font-size:6.4vmin;line-height:1.08}
+  .tiplist li{grid-area:1/1;opacity:0;animation:cycle calc(var(--n) * var(--d)) step-end infinite;animation-delay:calc(var(--i) * var(--d))}
+  .tiplist li::before{content:attr(data-tag);display:table;font-family:'Press Start 2P',monospace;font-size:2.3vmin;line-height:1;padding:1.1vmin 1.6vmin;margin-bottom:2.6vmin;background:var(--yellow);color:var(--ink)}
+  .tiplist li[data-tag="SHOP TIP"]::before{background:var(--green)}
+  .tiplist li[data-tag="PRO TIP"]::before{background:#7fd3ff}
+  .tiplist li[data-tag="YOUR TIP HERE"]::before{background:#ff8fb1}
+  /* the % below must equal 100 / --n (31 items = 3.2258%) */
+  @keyframes cycle{0%{opacity:1}3.2258%{opacity:0}100%{opacity:0}}
+  html:not(.js) .tagrow, html:not(.js) #tip, html:not(.js) .clock, html:not(.js) .pct, html:not(.js) .hint{display:none}
+  html:not(.js) .fill{animation:load var(--d) steps(40) infinite}
+  @keyframes load{from{width:0}to{width:100%}}
+  .js .tiplist{display:none}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+
+<div class="screen">
+  <header>
+    <div class="logo">
+      <div class="t1">ROUTE QUEST</div>
+      <div class="t2">DRIVER BREAK ROOM EDITION</div>
+    </div>
+    <div class="clock">
+      <div class="time" id="time">--:--</div>
+      <div class="date" id="date"></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <div class="tagrow">
+        <span class="tag" id="tag">SAFETY TIP</span>
+      </div>
+      <div class="tip" id="tip"></div>
+      <!-- ============ EDIT TIPS HERE ============
+           tag options: SAFETY TIP, SHOP TIP, PRO TIP
+           If you add or remove tips, renumber --i (0, 1, 2...) and set --n in the style tag to the new total.
+           Once Firebase is hooked up, these are only the backup list (used if the internet is down). -->
+      <ol class="tiplist" id="tiplist">
+        <li data-tag="YOUR TIP HERE" data-cta style="--i:30">Have a driver tip you want up here? Email Austin! longoa@fortmillschools.org</li>
+        <li data-tag="SAFETY TIP" style="--i:0">The danger zone is the 10 feet all the way around the bus. If you can't see a kid, assume they're in it.</li>
+        <li data-tag="SAFETY TIP" style="--i:1">Count the kids that get off. Then count them again once they're clear of the bus before you pull away.</li>
+        <li data-tag="SAFETY TIP" style="--i:2">Use your crossover mirrors before you pull off from every stop. Little kids in front of the bumper are hard to see.</li>
+        <li data-tag="SAFETY TIP" style="--i:3">Kids crossing the road should cross at least 10 feet in front of the bus, where you can see them and they can see you.</li>
+        <li data-tag="SAFETY TIP" style="--i:4">Railroad crossing: stop between 15 and 50 feet from the tracks, open the door and window, kill the radio and fans, then look and listen.</li>
+        <li data-tag="SAFETY TIP" style="--i:5">Walk the bus to the back after every route. Check every seat for sleeping kids and left-behind stuff.</li>
+        <li data-tag="SAFETY TIP" style="--i:6">Avoid backing up whenever you can. If you have to back, use a spotter and go slow.</li>
+        <li data-tag="SAFETY TIP" style="--i:7">Keep at least 4 seconds of following distance. Double it in rain, fog, or when it's dark.</li>
+        <li data-tag="SAFETY TIP" style="--i:8">Give traffic plenty of warning. Get your amber lights on early so cars have time to react before you stop.</li>
+        <li data-tag="SAFETY TIP" style="--i:9">Car ran your stop sign? Hit the button and write up a report when you return to the lot.</li>
+        <li data-tag="SAFETY TIP" style="--i:10">Wait until every kid is seated before you move. A sudden start can put a kid on the floor.</li>
+        <li data-tag="SHOP TIP" style="--i:11">Stop engine light? Pull over to a safe location and call it in. Turn the bus off.</li>
+        <li data-tag="SHOP TIP" style="--i:12">One check engine light? Write it up when you get back to the lot. Two check engine lights? Call a mechanic.</li>
+        <li data-tag="SAFETY TIP" style="--i:13">Know your emergency exits and your evacuation plan. In a real emergency you won't have time to look it up.</li>
+        <li data-tag="SAFETY TIP" style="--i:14">Right turns swing wide. Watch your rear wheels so you don't hop the curb or catch a mailbox, a pole, or a person.</li>
+        <li data-tag="SHOP TIP" style="--i:15">Do a full pre-trip every single time. Lights, tires, mirrors, brakes, horn, wipers, and exits.</li>
+        <li data-tag="SHOP TIP" style="--i:16">Write it up! A quick write-up today is a lot better than a breakdown on route tomorrow.</li>
+        <li data-tag="SHOP TIP" style="--i:17">Strange noise, smell, or vibration? Tell the shop. We'd rather check it at the lot than tow it off a route.</li>
+        <li data-tag="SHOP TIP" style="--i:18">Look under the bus before you roll. Puddles of oil, coolant, or fuel mean something's leaking.</li>
+        <li data-tag="SHOP TIP" style="--i:19">Check your tires for cuts, bulges, and low tread. Kick test is not a tire check.</li>
+        <li data-tag="SHOP TIP" style="--i:20">Watch your air gauge. If the low air warning comes on, pull over safely and call it in. Don't keep driving.</li>
+        <li data-tag="SHOP TIP" style="--i:21">Dash light came on? Note which one and when it happened. That info saves us a lot of guessing.</li>
+        <li data-tag="SHOP TIP" style="--i:22">Make sure the fire extinguisher, first aid kit, and reflective triangles are on board and ready to go.</li>
+        <li data-tag="SHOP TIP" style="--i:23">Mirrors out of adjustment? Fix them before you leave the lot, not at the first stop.</li>
+        <li data-tag="PRO TIP" style="--i:24">Greet kids by name. It sounds small, but it cuts down on behavior problems more than you'd think.</li>
+        <li data-tag="PRO TIP" style="--i:25">Get good sleep and drink water. Being tired slows your reaction time almost as much as drinking does.</li>
+        <li data-tag="PRO TIP" style="--i:26">Running late? Don't make it up with speed. Five minutes late is fine. A wreck is not.</li>
+        <li data-tag="PRO TIP" style="--i:27">Keep a seating chart. It makes behavior issues and headcounts a whole lot easier.</li>
+        <li data-tag="PRO TIP" style="--i:28">Stay calm on the radio. Clear, short calls get you help faster.</li>
+        <li data-tag="PRO TIP" style="--i:29">Check the driver's bulletin board for more tips and useful info.</li>
+      </ol>
+    </div>
+  </main>
+
+  <div class="scene">
+    <div class="hills" id="hills"></div>
+    <div class="trees" id="trees"></div>
+    <div class="road"><div class="dashes"></div></div>
+    <div class="exhaust"></div><div class="exhaust e2"></div>
+    <svg class="bus" viewBox="0 0 64 28" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+      <!-- roof lights -->
+      <rect x="4" y="2" width="2" height="2" fill="#ff3b3b"/>
+      <rect x="8" y="2" width="2" height="2" fill="#ff9d00"/>
+      <rect x="50" y="2" width="2" height="2" fill="#ff9d00"/>
+      <rect x="54" y="2" width="2" height="2" fill="#ff3b3b"/>
+      <!-- body outline + body -->
+      <rect x="1" y="3" width="57" height="18" fill="#0a0c1c"/>
+      <rect x="55" y="9" width="9" height="12" fill="#0a0c1c"/>
+      <rect x="2" y="4" width="55" height="16" fill="#ffc21a"/>
+      <rect x="56" y="10" width="7" height="10" fill="#ffc21a"/>
+      <rect x="2" y="4" width="55" height="1" fill="#ffe27a"/>
+      <!-- windows -->
+      <rect x="5" y="6" width="5" height="5" fill="#25305e"/>
+      <rect x="12" y="6" width="5" height="5" fill="#25305e"/>
+      <rect x="19" y="6" width="5" height="5" fill="#25305e"/>
+      <rect x="26" y="6" width="5" height="5" fill="#25305e"/>
+      <rect x="33" y="6" width="5" height="5" fill="#25305e"/>
+      <rect x="40" y="6" width="5" height="5" fill="#25305e"/>
+      <rect x="5" y="6" width="2" height="1" fill="#7fd3ff"/>
+      <rect x="12" y="6" width="2" height="1" fill="#7fd3ff"/>
+      <rect x="19" y="6" width="2" height="1" fill="#7fd3ff"/>
+      <rect x="26" y="6" width="2" height="1" fill="#7fd3ff"/>
+      <rect x="33" y="6" width="2" height="1" fill="#7fd3ff"/>
+      <rect x="40" y="6" width="2" height="1" fill="#7fd3ff"/>
+      <!-- door -->
+      <rect x="47" y="6" width="6" height="13" fill="#0a0c1c"/>
+      <rect x="48" y="7" width="2" height="5" fill="#25305e"/>
+      <rect x="51" y="7" width="1" height="5" fill="#25305e"/>
+      <rect x="48" y="13" width="2" height="5" fill="#25305e"/>
+      <rect x="51" y="13" width="1" height="5" fill="#25305e"/>
+      <!-- windshield -->
+      <rect x="54" y="6" width="3" height="4" fill="#25305e"/>
+      <!-- stripes -->
+      <rect x="2" y="13" width="45" height="1" fill="#0a0c1c"/>
+      <rect x="2" y="16" width="45" height="1" fill="#0a0c1c"/>
+      <rect x="53" y="16" width="10" height="1" fill="#0a0c1c"/>
+      <!-- stop arm -->
+      <rect x="0" y="9" width="2" height="3" fill="#ff3b3b"/>
+      <!-- headlight / bumper -->
+      <rect x="62" y="12" width="2" height="2" fill="#fff6c2"/>
+      <rect x="55" y="19" width="9" height="2" fill="#6b6f86"/>
+      <rect x="1" y="19" width="5" height="2" fill="#6b6f86"/>
+      <!-- wheels -->
+      <rect x="9" y="18" width="9" height="9" fill="#0a0c1c"/>
+      <rect x="11" y="20" width="5" height="5" fill="#3a3d52"/>
+      <rect x="12" y="21" width="3" height="3" fill="#b9bdd6"/>
+      <rect x="44" y="18" width="9" height="9" fill="#0a0c1c"/>
+      <rect x="46" y="20" width="5" height="5" fill="#3a3d52"/>
+      <rect x="47" y="21" width="3" height="3" fill="#b9bdd6"/>
+    </svg>
+  </div>
+
+  <footer>
+    <div class="loadrow"><span class="msg" id="msg">LOADING ROUTE...</span><span class="pct" id="pct">0%</span></div>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+  </footer>
+</div>
+
+<div class="hint" id="hint">CLICK FOR FULL SCREEN &middot; &larr; &rarr; SKIP &middot; SPACE PAUSE</div>
+<div class="paused">PAUSED</div>
+<div class="scan"></div>
+
+<script>
+/* Tips live in the HTML list (id="tiplist") so they still show if scripts get blocked. */
+const readLi = li => ({tag: li.dataset.tag, text: li.textContent.trim()});
+let TIPS = [...document.querySelectorAll("#tiplist li:not([data-cta])")].map(readLi);
+const CTA = readLi(document.querySelector("#tiplist li[data-cta]"));
+const CTA_EVERY = 10; /* show the "email Austin" slide after every 10 tips */
+document.documentElement.classList.add("js");
+const LOADING = [
+  "CHECKING AIR PRESSURE","ADJUSTING MIRRORS","COUNTING STUDENTS","WARMING UP THE DIESEL",
+  "TESTING STOP ARM","WIPING THE WINDSHIELD","CHECKING TIRE TREAD","LOADING ROUTE",
+  "FINDING THE LAST SEAT","TOPPING OFF DEF","CHECKING FLASHERS","BUCKLING UP"
+];
+const TIP_SECONDS = 14;
+
+/* ============ ENGINE ============ */
+const $ = id => document.getElementById(id);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function buildOrder(){
+  const out = [];
+  shuffle(TIPS).forEach((t,i)=>{ out.push(t); if((i+1) % CTA_EVERY === 0) out.push(CTA); });
+  if(out[out.length-1] !== CTA) out.push(CTA);
+  return out;
+}
+/* called by the Firebase block below whenever tips change */
+window.setTips = list => {
+  TIPS = list;
+  order = buildOrder();
+  idx = Math.min(idx, order.length-1);
+};
+let order = buildOrder(), idx = 0, start = performance.now(), paused = false, pausedAt = 0, typer = null;
+
+function showTip(i){
+  idx = (i + order.length) % order.length;
+  const t = order[idx], tipEl = $("tip");
+  tipEl.classList.add("fade");
+  setTimeout(()=>{
+    const tag = $("tag");
+    tag.textContent = t.tag;
+    tag.className = "tag" + (t===CTA?" you":t.tag==="SHOP TIP"?" shop":t.tag==="PRO TIP"?" pro":"");
+    tipEl.classList.remove("fade");
+    typeOut(tipEl, t.text);
+  }, 450);
+  start = performance.now();
+}
+function typeOut(el, text){
+  clearInterval(typer);
+  let n = 0;
+  el.innerHTML = '<span></span><span class="cursor"></span>';
+  const span = el.firstChild;
+  typer = setInterval(()=>{ n += 2; span.textContent = text.slice(0,n); if(n>=text.length) clearInterval(typer); }, 28);
+}
+function tick(now){
+  if(!paused){
+    const p = Math.min((now - start) / (TIP_SECONDS*1000), 1);
+    $("fill").style.width = (Math.floor(p*40)/40*100) + "%";
+    $("pct").textContent = Math.floor(p*100) + "%";
+    $("msg").textContent = (p>=0.97 ? "PRESS ON, DRIVER" : LOADING[Math.floor(p*4 + idx*4) % LOADING.length]) + "...";
+    if(p >= 1){ if(idx === order.length-1){ order = buildOrder(); showTip(0);} else showTip(idx+1); }
+  }
+  requestAnimationFrame(tick);
+}
+function togglePause(){
+  paused = !paused;
+  document.body.classList.toggle("is-paused", paused);
+  if(paused) pausedAt = performance.now(); else start += performance.now() - pausedAt;
+}
+
+/* clock */
+function clock(){
+  const d = new Date();
+  $("time").textContent = d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}).toUpperCase();
+  $("date").textContent = d.toLocaleDateString([], {weekday:"long", month:"short", day:"numeric"}).toUpperCase();
+}
+setInterval(clock, 1000); clock();
+
+/* stars */
+for(let i=0;i<60;i++){const s=document.createElement("div");s.className="star";s.style.left=Math.random()*100+"%";s.style.top=Math.random()*100+"%";s.style.animationDelay=(Math.random()*3)+"s";$("stars").appendChild(s)}
+
+
+/* controls */
+document.addEventListener("click", ()=>{
+  try{ const el=document.documentElement; if(!document.fullscreenElement && el.requestFullscreen){ el.requestFullscreen().catch(()=>{}); } }catch(e){}
+});
+document.addEventListener("keydown", e=>{
+  if(e.key==="ArrowRight") showTip(idx+1);
+  else if(e.key==="ArrowLeft") showTip(idx-1);
+  else if(e.key===" "){ e.preventDefault(); togglePause(); }
+});
+setTimeout(()=>$("hint").classList.add("hide"), 10000);
+
+showTip(0);
+requestAnimationFrame(tick);
+</script>
+
+<script type="module">
+/* ============ FIREBASE (LIVE TIPS) ============
+   Leave FIREBASE_CONFIG as null to use the tip list above.
+   Paste your web app config from the Firebase console to pull tips live
+   from the Firestore "tips" collection. Each tip doc needs:
+     text   (string)  the tip
+     tag    (string)  SAFETY TIP, SHOP TIP, or PRO TIP
+     active (boolean) true to show it, false to hide it
+   If the internet drops, the screen keeps showing the last tips it had. */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBDdfEyn39qYGhKyetCvyWdb65t9pfYr5Q",
+  authDomain: "driver-breakroom-display.firebaseapp.com",
+  projectId: "driver-breakroom-display",
+  storageBucket: "driver-breakroom-display.firebasestorage.app",
+  messagingSenderId: "13030531790",
+  appId: "1:13030531790:web:8c8cf3883117ae013d669f"
+};
+
+if (FIREBASE_CONFIG) {
+  try {
+    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js");
+    const { getFirestore, collection, query, where, onSnapshot } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js");
+    const db = getFirestore(initializeApp(FIREBASE_CONFIG));
+    onSnapshot(query(collection(db, "tips"), where("active", "==", true)), snap => {
+      const list = snap.docs.map(d => d.data())
+        .filter(t => typeof t.text === "string" && t.text.trim())
+        .map(t => ({ tag: String(t.tag || "SAFETY TIP").toUpperCase(), text: t.text.trim() }));
+      if (list.length) window.setTips(list);
+    }, err => console.warn("Firestore:", err));
+  } catch (e) { console.warn("Firebase failed to load, using built-in tips", e); }
+}
+</script>
+</body>
+</html>
